@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Rookery</title>
+<meta name="claude:search" content="Rookery is a small operating system with AI agents built into its kernel, running in the page inside a PC emulator once the viewer chooses the kernel file. You type requests in plain words to open programs, manage files, set reminders, create standing agents, or have Claude write a new program. A yellow desktop shows each running agent as a bird on a wire. Also known as an AI OS, agent operating system, hobby kernel demo.">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=overlays-content">
+<style>
+:root{color-scheme:light;--sky:#f2c12e;--ink:#17130a;--paper:#fffefa;--alert:#d2341a}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--sky);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible Next","Atkinson Hyperlegible",system-ui,sans-serif;overscroll-behavior:none}
+#screen{position:fixed;inset:0;touch-action:none;outline:0}
+#screen canvas{position:absolute;left:0;top:0;image-rendering:pixelated}
+#screen>div{display:none!important}
+#type{position:fixed;left:0;bottom:0;height:54px;opacity:0;border:0;padding:0;font-size:16px;display:none}
+#boot{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;background:var(--sky);padding:24px;text-align:center;transition:opacity .3s}
+#boot.done{opacity:0;pointer-events:none}
+#boot h1{margin:0;font-size:44px;line-height:1.05;font-weight:800}
+[hidden]{display:none!important}
+#boot p{max-width:44ch;margin:0;max-width:44ch}
+#bar{width:min(320px,70vw);height:8px;border-radius:4px;background:#dba61a;overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:var(--ink)}
+button{font:700 16px/1 inherit;font-family:inherit;min-height:44px;padding:0 18px;border:0;border-radius:8px;background:var(--ink);color:var(--paper);cursor:pointer}
+button:focus-visible{outline:3px solid var(--alert);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){#boot{transition:none}}
+</style></head><body>
+<div id="screen" tabindex="0" role="application" aria-label="Rookery desktop. Type a request and press Enter."><div></div><canvas></canvas></div>
+<input id="type" aria-label="Ask, or tell rook what to do" autocapitalize="sentences" autocomplete="off" enterkeyhint="go">
+<div id="boot"><svg width="84" height="116" viewBox="0 0 42 58" aria-hidden="true"><path d="M12 9Q16 5 22 5t4 4l11 3.5L26.500 15Q33 22 33 31q-3 11-9 12L13 56l-5-1 4-23Q9 20 12 9z" fill="#17130a"/><circle cx="21.700" cy="9.500" r="1.600" fill="#f2c12e"/></svg>
+<h1>Rookery</h1><p id="msg">Loading the kernel</p><div id="bar"><i></i></div><button id="pick" hidden>Choose rookery.elf</button><input type="file" id="file" hidden><button id="fresh" hidden>Start with an empty disk</button></div>
+<script src="v86.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),screen_=$('screen'),canvas=screen_.querySelector('canvas'),type=$('type'),enc=new TextEncoder(),dec=new TextDecoder();
+const touch=matchMedia('(pointer:coarse)').matches,DISK=5*1024*1024;
+let emu,W,H,scale=1,sample=null,ready=false;
+
+// ---- saved disk: one IndexedDB record, optional
+const idb=(mode,fn)=>new Promise(res=>{try{const o=indexedDB.open('rookery',1);o.onupgradeneeded=()=>o.result.createObjectStore('disk');o.onerror=()=>res(null);o.onsuccess=()=>{const t=o.result.transaction('disk',mode),r=fn(t.objectStore('disk'));t.oncomplete=()=>res(r.result);t.onerror=()=>res(null)}}catch{res(null)}});
+let disk,saveT;const keep=()=>{clearTimeout(saveT);saveT=setTimeout(()=>idb('readwrite',s=>s.put(new Uint8Array(disk).slice(),'main')),400)};
+
+// ---- serial link: frames to and from the kernel
+const send=s=>emu.serial_send_bytes(1,typeof s==='string'?enc.encode(s):s);
+const ascii=s=>s.replace(/[\u2018\u2019\u201a]/g,"'").replace(/[\u201c\u201d\u201e]/g,'"').replace(/[\u2013\u2014\u2212]/g,'-').replace(/\u2026/g,'...').replace(/\u00a0/g,' ').replace(/[\u2022\u00b7]/g,'-').replace(/\u00d7/g,'x').replace(/\u00f7/g,'/').replace(/\u00b0/g,' degrees').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/\r/g,'').replace(/[^\n\t\x20-\x7e]/g,'?');
+const frame=(k,id,text)=>{const b=enc.encode(ascii(text));send(`@${k} ${id} ${b.length}\n`);send(b)};
+const running=new Map();
+function turns(b){const o=[];for(let i=0;i<b.length;){const j=b.indexOf(10,i),[r,n]=dec.decode(b.subarray(i,j)).split(' ');o.push([r,dec.decode(b.subarray(j+1,j+1+ +n))]);i=j+2+ +n}return o}
+async function think(id,who,body){
+  if(!sample)return frame('E',id,'Claude is not available in this view.');
+  const m=[];let sys='';for(const[r,t]of turns(body)){if(r==='S'){sys=t;continue}const role=r==='A'?'assistant':'user',l=m[m.length-1];if(l&&l.role===role)l.content+='\n'+t;else m.push({role,content:t})}
+  while(m[0]&&m[0].role==='assistant')m.shift();if(m[0])m[0].content='<system>\n'+sys+'\n</system>\n\n'+m[0].content;
+  const ac=new AbortController();running.set(id,ac);
+  try{const r=await sample(m,{signal:ac.signal,modelTier:who==='smith'?'complex':'default'});frame(r.text?'A':'E',id,r.text||'The answer came back empty.')}
+  catch(e){if(!ac.signal.aborted){const c=e&&e.code;frame('E',id,c==='rate_limited'?'Claude is busy or your limit has been reached. Try again in a little while.':c==='not_granted'?'This page was not given permission to ask Claude, so I can only use what is on this machine.':'Claude could not be reached. '+(e&&e.message||''));if(c==='not_granted'){sample=null;send('@L 0\n')}}}
+  finally{running.delete(id)}}
+let head=[],need=-1,buf,got=0,q;
+function fromKernel(c){
+  if(need>=0){buf[got++]=c;if(got===need){need=-1;think(+q[1],q[2],buf)}return}
+  if(c!==10){if(head.length||c===64)head.push(c);return}
+  const h=String.fromCharCode(...head);head=[];
+  if(h[1]==='Q'){q=h.split(' ');need=+q[3];buf=new Uint8Array(need);got=0}
+  else if(h[1]==='H')hello();else if(h[1]==='S')keep();else if(h[1]==='C'){const a=running.get(+h.split(' ')[1]);a&&a.abort()}}
+function setClock(){send(`@T ${Math.floor(Date.now()/1000)-new Date().getTimezoneOffset()*60}\n`)}
+function hello(){if(ready)return;ready=true;setClock();setInterval(setClock,60000);$('boot').classList.add('done');send('@P 0 0 0\n');screen_.focus();if(sample)send('@L 1 Claude\n')}
+if(window.claude&&claude.use)claude.use('sample').then(s=>{sample=s;if(s&&ready)send('@L 1 Claude\n')}).catch(()=>{});
+
+// ---- pointer and keys
+let last=null,raf=0;const pos=e=>{const r=canvas.getBoundingClientRect();return[Math.round((e.clientX-r.left)*W/r.width),Math.round((e.clientY-r.top)*H/r.height)]};
+const put=(e,b)=>{const[x,y]=pos(e);send(`@P ${x} ${y} ${b}\n`)};
+screen_.addEventListener('pointerdown',e=>{if(!ready||e.button)return;e.preventDefault();screen_.setPointerCapture(e.pointerId);last=null;put(e,0);put(e,1);if(!touch)screen_.focus()});
+screen_.addEventListener('pointermove',e=>{if(!ready)return;last=e;if(!raf)raf=requestAnimationFrame(()=>{raf=0;if(last)put(last,last.buttons&1);last=null})});
+for(const n of['pointerup','pointercancel'])screen_.addEventListener(n,e=>{if(!ready)return;last=null;put(e,0)});
+screen_.addEventListener('wheel',e=>{if(!ready)return;e.preventDefault();const d=Math.sign(e.deltaY)*Math.max(1,Math.min(4,Math.round(Math.abs(e.deltaY)/50)));if(d)send(`@W ${d}\n`)},{passive:false});
+const typed=s=>{s=ascii(s);if(s){send(`@K ${s.length}\n`);send(s)}};
+addEventListener('paste',e=>{if(!ready||e.target===type)return;typed((e.clipboardData.getData('text')||'').slice(0,20000));e.preventDefault()});
+// phones: an invisible native field sits over the system's own input row
+let was='';
+type.addEventListener('focus',()=>{was=type.value='';send(`@P 60 ${H-26} 0\n@P 60 ${H-26} 1\n@P 60 ${H-26} 0\n`)});
+type.addEventListener('input',()=>{const v=ascii(type.value);let i=0;while(i<v.length&&v[i]===was[i])i++;const back=was.length-i;if(back)send(`@K ${back}\n`+'\b'.repeat(back));typed(v.slice(i));was=v});
+type.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();send('@K 1\n\n');was=type.value='';type.blur()}});
+type.addEventListener('keyup',e=>e.stopPropagation());
+if(window.visualViewport){const lift=()=>{const d=Math.max(0,innerHeight-visualViewport.height-visualViewport.offsetTop);screen_.style.transform=touch&&d>80?`translateY(${-d}px)`:''};visualViewport.addEventListener('resize',lift);visualViewport.addEventListener('scroll',lift)}
+
+// ---- start
+function fit(){canvas.style.width=innerWidth+'px';canvas.style.height=Math.round(innerWidth*H/W)+'px';const k=Math.min(innerWidth/W,innerHeight/H);canvas.style.width=W*k+'px';canvas.style.height=H*k+'px';canvas.style.left=(innerWidth-W*k)/2+'px';canvas.style.top=(innerHeight-H*k)/2+'px';canvas.style.imageRendering=Number.isInteger(k*devicePixelRatio)?'pixelated':'auto';if(touch){type.style.display='block';type.style.width=Math.max(120,innerWidth-80)+'px'}}
+async function get(u,size,from,to){const r=await fetch(u);if(!r.ok)throw Error(u+' did not load ('+r.status+')');const rd=r.body.getReader(),parts=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;$('bar').firstChild.style.width=from+(to-from)*Math.min(1,n/size)+'%'}const o=new Uint8Array(n);n=0;for(const p of parts){o.set(p,n);n+=p.length}return o.buffer}
+// The kernel comes from the page's own folder, from an earlier visit, or from a file the viewer picks.
+const unb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)).buffer;
+const isKernel=b=>b&&b.byteLength>1000&&new Uint32Array(b.slice(0,4))[0]===0x464c457f;
+async function kernelFile(){
+  if(window.PACK)return unb64(PACK.kernel);
+  try{const b=await get('rookery.bin',1200000,65,95);if(isKernel(b))return b}catch{}
+  const old=await idb('readonly',s=>s.get('kernel'));if(isKernel(old))return old;
+  $('msg').textContent='This page is the computer. Give it the operating system to start: the file rookery.elf that came with this link. It stays in your browser, and you only need to choose it once.';
+  $('bar').hidden=true;$('pick').hidden=false;$('pick').onclick=()=>$('file').click();
+  return new Promise(res=>{const take=async f=>{if(!f)return;const b=await f.arrayBuffer();if(!isKernel(b)){$('msg').textContent=f.name+' is not a Rookery kernel. Choose rookery.elf.';return}
+    await idb('readwrite',s=>s.put(b,'kernel'));$('pick').hidden=true;res(b)};
+    $('file').onchange=()=>take($('file').files[0]);addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();take(e.dataTransfer.files[0])})})}
+async function start(){
+  try{
+    const wasm=window.PACK?unb64(PACK.wasm):await get('v86.wasm',1994187,0,65),kernel=await kernelFile();
+    $('msg').textContent='Starting';
+    const old=await idb('readonly',s=>s.get('main'));disk=old&&old.byteLength===DISK?old.buffer.slice(0):new ArrayBuffer(DISK);
+    const f=Math.max(1,innerWidth/1440,innerHeight/950);W=Math.max(320,Math.floor(innerWidth/f)&~7);H=Math.max(320,Math.min(1200,Math.floor(innerHeight/f)));
+    emu=new V86({wasm_fn:env=>WebAssembly.instantiate(wasm,env).then(r=>r.instance.exports),memory_size:96*1048576,vga_memory_size:16*1048576,screen_container:screen_,multiboot:{buffer:kernel},cmdline:`video=${W}x${H}`,hda:{buffer:disk},uart1:true,disable_mouse:true,disable_speaker:true,autostart:true});
+    emu.add_listener('serial1-output-byte',fromKernel);let line='';emu.add_listener('serial0-output-byte',b=>{if(b===10){(window.klog=window.klog||[]).push(line);if(klog.length>400)klog.shift();line=''}else line+=String.fromCharCode(b)});
+    emu.add_listener('screen-set-size',()=>{fit()});fit();addEventListener('resize',fit);
+    setTimeout(()=>{if(!ready){$('msg').textContent='This is taking longer than it should. If it does not start, the saved disk may be damaged.';$('fresh').hidden=false}},25000);
+  }catch(e){$('msg').textContent='Rookery could not start: '+e.message}}
+$('fresh').onclick=async()=>{await idb('readwrite',s=>{s.delete('kernel');return s.delete('main')});location.reload()};
+start();
+}
+</script></body></html>

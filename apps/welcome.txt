@@ -1,0 +1,15 @@
+Welcome to Rookery.
+
+Type in the box on the left, in your own words. Some things to try:
+
+  open snake
+  make a note called groceries saying oats and pears
+  add coffee to groceries
+  where did I mention pears
+  delete groceries          (rook asks first)
+  undo
+  every 30 seconds check memory
+  open leak                 (then watch the warden)
+  switch to night
+
+Programs end in .ql. Open Files and press Edit to read or change one.
