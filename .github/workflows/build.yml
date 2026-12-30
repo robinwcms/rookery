@@ -1,0 +1,31 @@
+# Builds the kernel, checks that the copy in web/ is the same one, and runs every test.
+name: build
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: sudo apt-get update && sudo apt-get install -y gcc-multilib qemu-system-x86 grub-pc-bin grub-common xorriso mtools python3-pil
+      - name: Build
+        run: make iso
+      # another compiler version gives other bytes, so this only warns
+      - name: Compare with the kernel in web/
+        run: cmp build/rookery.elf web/rookery.bin || echo "::warning::web/rookery.bin was built from other source or with another compiler. Run 'make web'."
+      - name: Test
+        run: make test
+      - name: Test the browser version
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+          cp build/rookery.elf web/rookery.bin
+          make test-web
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pictures
+          path: build/shots

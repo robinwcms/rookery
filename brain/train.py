@@ -67,4 +67,4 @@ if __name__=="__main__":
         l=F.cross_entropy(x,i,label_smoothing=.03)+F.cross_entropy(y.transpose(1,2),g,ignore_index=-100)
         opt.zero_grad();l.backward();nn.utils.clip_grad_norm_(net.parameters(),1);opt.step();sch.step()
         if st%250==0: print(st,round(l.item(),3),round(time.time()-t),evaluate(net,False),flush=True)
-    print(evaluate(net)); torch.save(net.state_dict(),"build/brain.pt"); print("bytes",export(net,"build/brain.bin"))
+    print(evaluate(net)); torch.save(net.state_dict(),"build/brain.pt"); print("bytes",export(net,"data/brain.bin"))

@@ -1,0 +1,206 @@
+# set	request	command	name=value ...
+# development: looked at while the model was being made. unseen: written before, scored after.
+development	could you pop open snake for me	open_app	NAME=snake
+development	Snake, let's go	open_app	NAME=snake
+development	start sketch please	open_app	NAME=sketch
+development	ok shut the clock now	close_app	NAME=clock
+development	get snake off my screen	close_app	NAME=snake
+development	quit sketch	close_app	NAME=sketch
+development	anything saved on here?	list_files
+development	show me the files I have	list_files
+development	which documents have I made	list_files
+development	what does welcome.txt say	read_file	NAME=welcome.txt
+development	let me look at the shopping file	read_file	NAME=shopping
+development	Read ideas.md to me	read_file	NAME=ideas.md
+development	make a file called zebra.txt with stripes are nice	write_file	NAME=zebra.txt	TEXT=stripes are nice
+development	save remember the milk as memo.txt	write_file	NAME=memo.txt	TEXT=remember the milk
+development	Create a file named trip.txt that says pack sunscreen and hats	write_file	NAME=trip.txt	TEXT=pack sunscreen and hats
+development	write "see you at noon" to door.txt	write_file	NAME=door.txt
+development	add olive oil to shopping	append_file	NAME=shopping	TEXT=olive oil
+development	put cat food on the shopping list	append_file	NAME=shopping	TEXT=cat food
+development	append call the plumber to todo.txt	append_file	NAME=todo.txt	TEXT=call the plumber
+development	bin the old draft.txt	delete_file	NAME=draft.txt
+development	please delete ideas.md	delete_file	NAME=ideas.md
+development	I no longer need todo.txt	delete_file	NAME=todo.txt
+development	rename draft.txt to final.txt	rename_file	NAME=draft.txt	NAME2=final.txt
+development	change ideas.md to be called plans.md	rename_file	NAME=ideas.md	NAME2=plans.md
+development	where did I mention the plumber	search_files	QUERY=the plumber
+development	find everything about paris	search_files	QUERY=paris
+development	which note has the door code	search_files	QUERY=the door code
+development	what apps are going right now	list_processes
+development	who is using all the cpu	list_processes
+development	show me running processes	list_processes
+development	how much memory do we have left	system_status
+development	is the machine ok	system_status
+development	how long has this been on	system_status
+development	whoops, undo that please	undo
+development	can you reverse the last change	undo
+development	bring that file back	undo
+development	remind me to turn off the iron in 15 minutes	remind	NUM=15	UNIT=minutes	TEXT=turn off the iron
+development	in 2 hours tell me to ring grandma	remind	NUM=2	UNIT=hours	TEXT=ring grandma
+development	set a timer for 90 seconds	remind	NUM=90	UNIT=seconds
+development	every 5 minutes check how much memory is free	create_agent	NUM=5	UNIT=minutes
+development	write the time to log.txt every 10 seconds	create_agent	NUM=10	UNIT=seconds
+development	have an agent list the running programs every hour	create_agent	UNIT=hour
+development	dismiss the agent wren	remove_agent	NAME=wren
+development	stop the finch agent	remove_agent	NAME=finch
+development	switch to night mode	set_sky	NAME=night
+development	make the background dusk	set_sky	NAME=dusk
+development	dark theme please	set_sky	NAME=dark
+development	what have you been up to	show_journal
+development	show me everything the agents did	show_journal
+development	let me see the audit log	show_journal
+development	what sort of things can you do	help
+development	I don't know what to type	help
+development	give me some example commands	help
+development	hello there	greet
+development	good morning rook	greet
+development	thanks a lot	thanks
+development	nice work	thanks
+development	what's 48 * 12	calc	TEXT=48 * 12
+development	how much is 200 / 8	calc	TEXT=200 / 8
+development	7+5	calc	TEXT=7+5
+development	what is 19 plus 23	calc	TEXT=19 plus 23
+development	what's the time right now	time
+development	which day is it today	time
+development	snake has crashed again, fix it	fix_app	NAME=snake
+development	please repair sketch	fix_app	NAME=sketch
+development	make me a game where frogs cross a road	make_app
+development	build a simple calculator	make_app
+development	can you create a stopwatch app	make_app
+development	who are you exactly	about
+development	which agents live in here	about
+development	give snake more cpu	boost_app	NAME=snake
+development	spin is hogging everything, slow it down	slow_app	NAME=spin
+development	why do cats purr	other
+development	how tall is mount everest	other
+development	read my notes and tell me which one is urgent	other
+development	write a haiku about winter and save it as haiku.txt	other
+development	what is the best way to learn piano	other
+development	tidy my files into groups	other
+development	translate hello to japanese	other
+development	who was ada lovelace	other
+development	tell me something interesting	other
+development	make the snake game two player	other
+development	what do my files say about paris and is it worth going	other
+development	shorten the text in ideas.md	other
+development	fetch me the clock	open_app
+development	would you load up snake	open_app	NAME=snake
+development	I'd love to draw, open sketch	open_app	NAME=sketch
+development	ditch the snake window	close_app	NAME=snake
+development	no more clock	close_app	NAME=clock
+development	are there files on this computer	list_files
+development	pull up my files	list_files
+development	open up todo.txt so I can see it	read_file	NAME=todo.txt
+development	print the contents of draft.txt	read_file	NAME=draft.txt
+development	what's written in ideas.md	read_file	NAME=ideas.md
+development	jot down buy stamps in a file called errands	write_file	NAME=errands	TEXT=buy stamps
+development	start a new file named garden.txt containing roses, tulips	write_file	NAME=garden.txt	TEXT=roses, tulips
+development	save the number 0412 as pin.txt	write_file	NAME=pin.txt
+development	also put batteries on shopping	append_file	NAME=shopping	TEXT=batteries
+development	add ring the bank to my todo.txt	append_file	NAME=todo.txt	TEXT=ring the bank
+development	get rid of draft.txt	delete_file	NAME=draft.txt
+development	delete the shopping file please	delete_file	NAME=shopping
+development	rename shopping to groceries	rename_file	NAME=shopping	NAME2=groceries
+development	todo.txt should now be called done.txt	rename_file	NAME=todo.txt	NAME2=done.txt
+development	which of my notes mentions olives	search_files	QUERY=olives
+development	search everything for umbrella	search_files	QUERY=umbrella
+development	where's my note on boiler repairs	search_files
+development	show the programs that are open	list_processes
+development	what is eating the memory	list_processes
+development	give me the system health	system_status
+development	is there enough memory	system_status
+development	undo the last change you made	undo
+development	no wait, put it back	undo
+development	remind me to call dad in 20 minutes	remind	NUM=20	UNIT=minutes	TEXT=call dad
+development	in 45 seconds tell me to flip the pancakes	remind	NUM=45	UNIT=seconds	TEXT=flip the pancakes
+development	timer for 3 minutes	remind	NUM=3	UNIT=minutes
+development	check the system every 2 minutes	create_agent	NUM=2	UNIT=minutes
+development	every 15 seconds write the time to clock.txt	create_agent	NUM=15	UNIT=seconds
+development	let the agent robin go	remove_agent	NAME=robin
+development	turn on the night theme	set_sky	NAME=night
+development	make the sky dusk	set_sky	NAME=dusk
+development	which actions have you taken	show_journal
+development	tell me what the agents changed	show_journal
+development	what are the commands	help
+development	hi rook	greet
+development	thank you kindly	thanks
+development	what is 12.5 * 8	calc	TEXT=12.5 * 8
+development	work out 900 / 12 for me	calc	TEXT=900 / 12
+development	tell me the date	time
+development	sketch is broken, can you repair it	fix_app	NAME=sketch
+development	write me a hangman game	make_app
+development	build an app that shows random colours	make_app
+development	so what are you	about
+development	prioritise snake over the rest	boost_app	NAME=snake
+development	leak uses too much cpu	slow_app	NAME=leak
+development	what should I wear to a wedding	other
+development	explain how rainbows form	other
+development	condense ideas.md into three bullet points	other
+development	how many legs does a spider have	other
+development	who painted the mona lisa	other
+development	write a limerick about toast and save it as toast.txt	other
+development	is my todo list realistic for one day	other
+development	make snake slower and turn it blue	other
+development	draft a thank you note to my neighbour	other
+development	why did the roman empire fall	other
+unseen	time for breakout	open_app	NAME=breakout
+unseen	can you bring snake up again	open_app	NAME=snake
+unseen	get the clock running	open_app	NAME=clock
+unseen	I've had enough of snake, close it	close_app	NAME=snake
+unseen	exit sketch now	close_app	NAME=sketch
+unseen	which files exist	list_files
+unseen	what's in my folder	list_files
+unseen	show ideas.md	read_file	NAME=ideas.md
+unseen	I want to read draft.txt	read_file	NAME=draft.txt
+unseen	what did I put in shopping	read_file	NAME=shopping
+unseen	make a note called passwords saying the safe is 1234	write_file	NAME=passwords	TEXT=the safe is 1234
+unseen	create notes.txt with first line of notes	write_file	NAME=notes.txt	TEXT=first line of notes
+unseen	write hello world into test.txt	write_file	NAME=test.txt	TEXT=hello world
+unseen	add two lemons to shopping	append_file	NAME=shopping	TEXT=two lemons
+unseen	append finish the slides to todo.txt	append_file	NAME=todo.txt	TEXT=finish the slides
+unseen	erase todo.txt	delete_file	NAME=todo.txt
+unseen	throw the draft.txt file away	delete_file	NAME=draft.txt
+unseen	rename welcome.txt as hello.txt	rename_file	NAME=welcome.txt	NAME2=hello.txt
+unseen	look for anything about the garden	search_files
+unseen	where did I write my locker number	search_files
+unseen	find lemons	search_files	QUERY=lemons
+unseen	which programs are active	list_processes
+unseen	what's using memory right now	list_processes
+unseen	how is the machine	system_status
+unseen	memory left?	system_status
+unseen	take back that last change	undo
+unseen	undo it	undo
+unseen	remind me to check the washing in 40 minutes	remind	NUM=40	UNIT=minutes	TEXT=check the washing
+unseen	nudge me in 1 hour to leave	remind	NUM=1	UNIT=hour	TEXT=leave
+unseen	set a 10 minute timer	remind	NUM=10	UNIT=minute
+unseen	every 30 seconds tell me the memory use	create_agent	NUM=30	UNIT=seconds
+unseen	make an agent that saves the time to log.txt every 5 minutes	create_agent	NUM=5	UNIT=minutes
+unseen	fire the agent swift	remove_agent	NAME=swift
+unseen	night mode on	set_sky	NAME=night
+unseen	go back to the noon theme	set_sky	NAME=noon
+unseen	what have you changed so far	show_journal
+unseen	show me the history of actions	show_journal
+unseen	what can I ask you to do	help
+unseen	hey rook, hello	greet
+unseen	cheers rook	thanks
+unseen	what's 15% of 80	calc	TEXT=15% of 80
+unseen	3.5 + 4.25	calc	TEXT=3.5 + 4.25
+unseen	got the time?	time
+unseen	clock stopped working, please fix it	fix_app	NAME=clock
+unseen	build me a tic tac toe game	make_app
+unseen	I'd like an app for tracking water	make_app
+unseen	tell me who you are	about
+unseen	give breakout a higher priority	boost_app	NAME=breakout
+unseen	throttle hog please	slow_app	NAME=hog
+unseen	how do magnets work	other
+unseen	what year did the titanic sink	other
+unseen	rewrite draft.txt in a formal tone	other
+unseen	suggest a name for my boat	other
+unseen	explain what todo.txt is asking me to do first	other
+unseen	compose a birthday message for my sister	other
+unseen	is it safe to eat raw mushrooms	other
+unseen	make breakout harder after each level	other
+unseen	what language is spoken in brazil	other
+unseen	plan three dinners from my shopping list	other
+unseen	why is my code slow	other

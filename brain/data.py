@@ -176,12 +176,39 @@ def typo(w):
     if r<.7: return w[:i]+w[i+1:]
     return w[:i]+w[i]+w[i:]
 
+# Commands turned into things that must NOT be carried out: refusals, questions about a command, and
+# reports of something already done. Labelled "other", with no slots.
+PAST=dict(delete="deleted",remove="removed",erase="erased",close="closed",quit="quit",stop="stopped",exit="left",kill="killed",open="opened",start="started",
+ launch="launched",run="ran",rename="renamed",undo="undid",add="added",append="added",put="put",make="made",create="made",write="wrote",save="saved",switch="switched",
+ change="changed",set="set",turn="turned",remind="reminded",dismiss="dismissed",boost="boosted",slow="slowed",fix="fixed",repair="repaired",call="renamed",play="played",reverse="reversed",revert="reverted")
+NEG=["don't {c}","do not {c}","please don't {c}","dont {c}","never {c}","please never {c}","i don't want you to {c}","you shouldn't {c}","no need to {c}","don't you dare {c}",
+ "i never asked you to {c}","i didn't ask you to {c}","i did not say {c}","stop trying to {c}","whatever you do, don't {c}","don't ever {c}","please do not {c} yet","don't {c} just yet","not now, don't {c}","there's no need to {c}"]
+ASK=["should i {c}","should we {c}","do i have to {c}","do i need to {c}","how do i {c}","how would i {c}","how can i {c}","is it ok to {c}","is it a good idea to {c}","what happens when i {c}",
+ "what if i {c}","what would happen if you {c}","when did i {c}","why would i {c}","did i {c}","did you {c}","did you already {c}","why did you {c}","who told you to {c}","will it hurt if i {c}","is it possible to {c}","am i allowed to {c}","can i {c} without losing anything"]
+WHO=["i","i","i","you","you","someone","we","my brother","the computer","somebody","it","she"]
+def inert():
+    """A command wrapped so that it asks for nothing."""
+    while True:
+        it=random.choice(["open_app","close_app","write_file","append_file","delete_file","rename_file","undo","remind","create_agent","remove_agent","set_sky","fix_app","boost_app","slow_app"])
+        t=random.choice(T[it]); w=t.split()[0]
+        if w in PAST: break
+    def fill_(m):
+        k=m.group(1)
+        return {"n":lambda:random.choice(SKIES) if it=="set_sky" else random.choice(["jay","wren","robin","finch","tern","kestrel"]) if it=="remove_agent" else rname("app" if it in("open_app","close_app","fix_app","boost_app","slow_app") else "file"),
+                "m":lambda:rname("file"),"t":lambda:random.choice(TASK) if it=="create_agent" else random.choice(REM) if it=="remind" else content(),"q":lambda:random.choice(QUERY),"d":num,"u":lambda:random.choice(UNITS)}[k]()
+    c=re.sub(r"\{(\w)\}",fill_,t); r=random.random()
+    if r<.42: return random.choice(NEG).replace("{c}",c)
+    if r<.72: return random.choice(ASK).replace("{c}",c)+random.choice(["?",""," ?"])
+    rest=c[len(w):]
+    return random.choice(WHO)+random.choice([" "," "," already "," just "," accidentally "])+PAST[w]+rest+random.choice([""," yesterday"," by accident"," this morning"," by mistake"," last week"," earlier"])
+
 def example():
-    it=random.choices(INTENTS,weights=[4 if i=="other" else 1.6 if i in("write_file","append_file","make_app","create_agent","search_files","calc","open_app") else 1 for i in INTENTS])[0]
+    it=random.choices(INTENTS,weights=[5.7 if i=="other" else 1.6 if i in("write_file","append_file","make_app","create_agent","search_files","calc","open_app") else 1 for i in INTENTS])[0]
     if it=="other":
         r=random.random()
-        if r<.45: t=random.choice(OTHER)
-        elif r<.7: t=random.choice(O_T).replace("{s}",random.choice(OQ))
+        if r<.3: t=inert().replace("{","(").replace("}",")")
+        elif r<.6: t=random.choice(OTHER)
+        elif r<.8: t=random.choice(O_T).replace("{s}",random.choice(OQ))
         else:
             t=random.choice(T_OTHER).replace("{q}",random.choice(OQ))
             while "{n}" in t: t=t.replace("{n}",rname(random.choice(["app","file","file"])),1)

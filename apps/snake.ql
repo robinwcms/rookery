@@ -10,6 +10,7 @@ let food = [0, 0]
 let score = 0
 let best = num(read("snake-best.txt") or "0") or 0
 let dead = false
+let waiting = true
 
 fn drop() {
   let ok = false
@@ -26,7 +27,7 @@ fn restart() {
   dead = false
   drop()
 }
-fn turn(x, y) { if snake[1][0] != snake[0][0] + x or snake[1][1] != snake[0][1] + y { dir = [x, y] } }
+fn turn(x, y) { waiting = false if snake[1][0] != snake[0][0] + x or snake[1][1] != snake[0][1] + y { dir = [x, y] } }
 fn step() {
   let h = [snake[0][0] + dir[0], snake[0][1] + dir[1]]
   if h[0] < 0 or h[1] < 0 or h[0] >= W or h[1] >= H { dead = true }
@@ -50,6 +51,7 @@ fn draw() {
     if i == 0 { box(p[0] * S, p[1] * S, S, S, 7, ink) circle(p[0] * S + 10 + dir[0] * 4, p[1] * S + 10 + dir[1] * 4, 3, 0xf2c12e) }
     else { box(p[0] * S + 1, p[1] * S + 1, S - 2, S - 2, 5, 0x3a3320) }
   }
+  if waiting { let t = "Press an arrow key or click to start" text(W * S / 2 - textwidth(t, 1) / 2, H * S / 2 + 34, t, ink, 1) }
   if dead {
     box(W * S / 2 - 110, H * S / 2 - 36, 220, 72, 10, ink)
     text(W * S / 2 - textwidth("Ouch", 3) / 2, H * S / 2 - 30, "Ouch", 0xf2c12e, 3)
@@ -78,7 +80,7 @@ while true {
     }
     e = event()
   }
-  if not dead and time() - last > max(60, 140 - score * 3) { last = time() step() }
+  if not dead and not waiting and time() - last > max(60, 140 - score * 3) { last = time() step() }
   draw()
   wait(25)
 }

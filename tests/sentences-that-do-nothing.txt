@@ -1,0 +1,40 @@
+don't delete todo.txt
+should I delete todo.txt?
+do not delete my notes
+can i delete welcome.txt safely?
+never delete diary.txt
+what happens if I delete todo.txt?
+please don't close snake
+how do I delete a file?
+don't close the clock
+how do i close a program?
+don't open snake
+did you delete my diary?
+do not open breakout yet
+why did you close snake?
+don't undo that
+why did you open the clock?
+please do not undo
+is it safe to undo?
+don't switch to night
+what does undo do?
+do not rename ideas to plans
+when did I rename plans?
+don't remind me in 5 minutes
+who deleted ideas.txt?
+stop asking me to delete welcome.txt
+have you saved my note?
+i didn't say delete todo
+how do i make a note?
+don't add milk to shopping
+how do I set a reminder?
+never remove the agent wren
+what would closing snake do?
+i already deleted todo.txt
+you opened the wrong file
+i closed snake by accident
+my reminder never went off
+snake closed by itself
+i renamed ideas yesterday
+you deleted the wrong file
+someone deleted my notes

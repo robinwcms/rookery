@@ -112,8 +112,8 @@ isr_table:
 \name: .incbin "\path"
 \name\()_end: .byte 0
 .endm
-BLOB brain_bin "build/brain.bin"
-BLOB font_bin "build/font.bin"
+BLOB brain_bin "data/brain.bin"
+BLOB font_bin "data/font.bin"
 BLOB quill_bin "build/quill.bin"
 BLOB apps_bin "build/apps.bin"
 .section .note.GNU-stack,"",@progbits

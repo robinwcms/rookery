@@ -1,0 +1,25 @@
+# a request, then the tool it should use
+can you open snake?	open
+could you delete todo.txt?	delete_file
+please close snake	close
+would you open the clock please	open
+hey rook, open breakout	open
+can you please show my files	list_files
+I'd like you to switch to night	set_sky
+could you undo that please?	undo
+please rename ideas to plans	rename_file
+can you add milk to shopping?	append_file
+will you remind me in 5 minutes to stretch	remind
+i want you to open sketch	open
+please make a note called trip saying bring socks	write_file
+could you read diary for me	read_file
+can you tell me what's running?	list_programs
+please switch the sky to dusk	set_sky
+could you search my notes for tulips	search_files
+would you please dismiss the agent wren	dismiss_agent
+ok now open snake	open
+can you set a reminder for tomorrow at 9 to call mum	remind
+could you make a note called never saying don't delete anything	write_file
+please give snake more cpu	set_priority
+can you stop snake	close
+rook, please delete diary.txt	delete_file
