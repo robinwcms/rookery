@@ -141,7 +141,8 @@ def t_language():
     v=VM(brain=brain)
     try:
         v.send("@L 1 Claude\n"); v.wait("is connected")
-        v.say("please examine the thing called lang",r"LANG \d+ failures",20); time.sleep(.2); t=v.text(); ok("LANG 0 failures" in t,"\n".join(l for l in t.split("\n") if "FAIL" in l))
+        m=v.mark(); v.say("please examine the thing called lang",r"LANG \d+ failures",20); v.wait(r"chat\|1\|rook\|Claude\|Result.*",10,m); # or its result is taken for the next one's
+        t=v.text(); ok("LANG 0 failures" in t,"\n".join(l for l in t.split("\n") if "FAIL" in l))
         for k,(_,want) in ERR.items():
             m=v.mark(); v.say(f"please examine the thing called {k}",r"chat\|1\|rook\|Claude\|Result.*",12); v.wait("Result:",5,m); time.sleep(.1); seg=v.text()[m:]; ok(want in seg,f"{k}: wanted {want!r} in {seg[-500:]}")
         return f"{LANG.count('eq(')-1} language checks, {len(ERR)} error messages"
